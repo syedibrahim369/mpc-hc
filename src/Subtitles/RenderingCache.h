@@ -26,6 +26,9 @@ template<typename K, typename V, class KTraits = CElementTraits<K>, class VTrait
 class CRenderingCache : private CAtlMap<K, POSITION, KTraits>
 {
 private:
+    // Names from the dependent base CAtlMap aren't found by unqualified lookup
+    typedef typename KTraits::INARGTYPE KINARGTYPE;
+
     size_t m_maxSize;
     struct CPositionValue {
         POSITION pos;
