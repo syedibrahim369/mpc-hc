@@ -43,15 +43,22 @@ if ! git rev-parse --git-dir > /dev/null 2>&1; then
   echo "Warning: Git not available or not a git repo. Using dummy values for hash and version number."
 else
   # Get information about the current version
-  describe=$(git describe --long --dirty)
+  describe=$(git describe --long --dirty 2>/dev/null)
   [[ -z "$quiet" ]] && echo "Describe:  $describe"
 
-  # Get the abbreviated hash of the current changeset
-  hash=${describe##*-g}
+  if [[ -z "$describe" ]]; then
+    # No reachable tag (e.g. a clone/fork without tags): use the commit hash and revision 0
+    hash=$(git rev-parse --short=7 HEAD)
+    ver=0
+    echo "Warning: no git tag found, using revision 0. Tag the release commit (e.g. 1.7.13) for proper numbering."
+  else
+    # Get the abbreviated hash of the current changeset
+    hash=${describe##*-g}
 
-  # Get the number changesets since the last tag
-  ver=${describe#*-}
-  ver=${ver%-g*}
+    # Get the number changesets since the last tag
+    ver=${describe#*-}
+    ver=${ver%-g*}
+  fi
 
   ver_additional=" ($hash)"
 
