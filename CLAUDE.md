@@ -93,12 +93,43 @@ Build gotchas on this machine:
   are sane; check bounds before indexing or allocating, and watch for integer overflow.
 - Prefer not to rely on internal filters for files from untrusted sources; consider using an
   up-to-date external LAV Filters build registered system-wide instead of the bundled one.
-- Network-facing features: the built-in web interface (`WebServer*.cpp`, port 13579, off by default,
-  but when enabled it listens on all interfaces unless "localhost only" is ticked –
-  `fWebServerLocalhostOnly` defaults to false), subtitle search/download (XML-RPC over the network), and the update checker,
-  which points at `mpc-hc.org`, a domain the original project no longer controls. Leave the update
-  check disabled.
 - Do not commit secrets or `signinfo.txt`.
+
+### Hardening done (branch `security-hardening`)
+
+- **Update checker removed.** It fetched `https://mpc-hc.org/version.txt` (a domain the original project
+  no longer controls), sending the OS and player version in the User-Agent. `UpdateChecker*`,
+  `UPDATE_URL`, the startup check and first-run prompt, Help → "Check for updates", and the
+  "Update check" group on Options → Miscellaneous are gone. Don't reintroduce an updater that
+  points at `mpc-hc.org`.
+- **Web server** (`WebServer*.cpp`, port 13579) is off by default and now defaults to localhost-only.
+  In that mode the listening socket binds to `127.0.0.1` instead of all interfaces (previously
+  "localhost only" just dropped non-local clients after accepting them). Registry values that
+  already exist are honoured, so an older install that saved `WebServerLocalhostOnly=0` keeps it until
+  changed in Options → Web Interface. Toggling the option restarts a running server so the bind follows it.
+  `/webport N` on the command line starts the server regardless of the "enabled" setting.
+
+### Remaining outbound network features (not changed yet)
+
+- **Subtitle search/download/upload** (`SubtitlesProvider*.cpp`): manual by default
+  (auto-download and auto-upload are off). Default providers string enables OpenSubtitles only.
+  Searching sends the file hash, size and name. **The OpenSubtitles XML-RPC client disables TLS
+  certificate validation** (`setIgnoreCertificateAuthority()`), so its login and searches are MITM-able.
+  SubDB, titlovi and yifysubtitles use plain `http://`; SubDB's User-Agent contains `https://mpc-hc.org/`.
+- **Opening URLs / playlist entries**: `CAsyncUrlReader` and `CWebTextFile` (WinINet), and LAV
+  Splitter/FFmpeg network protocols, fetch whatever a URL, `.m3u`/`.pls` entry or subtitle path points at.
+- **WinLIRC / uICE remote-control clients**: off by default; connect to `127.0.0.1:8765` / `127.0.0.1:1234`
+  (configurable).
+- **Crash reporter** (DoctorDump, uploads dumps to drdump.com): enabled at startup unless
+  `/nocrashreporter`, but it needs `CrashReporter\crashrpt.dll`, which isn't built or bundled here, so
+  local builds fall back to the local exception handler.
+- **ActiveX players** for Flash (`.swf`), QuickTime and RealMedia can make their own network requests
+  if those components are installed.
+- **Clickable links to `mpc-hc.org`** (open in the browser only when clicked): About dialog and
+  Help → Home Page (`WEBSITE_URL`), Help → Download Toolbar Images (`TOOLBARS_URL`), Help → Donate,
+  and three Yes/No error prompts: outdated language pack (`DOWNLOAD_URL`), API hooking failure
+  (`HOOKS_BUGS_URL`) and main-window creation failure (`TRAC_URL`). Also in `Readme.md`, `docs/`,
+  `CONTRIBUTING.md` and the VSFilter installer script.
 
 ## Conventions
 
