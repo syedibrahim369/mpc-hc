@@ -121,8 +121,10 @@ BOOL CPPageWebServer::OnApply()
         NewWebRoot = _T("*") + NewWebRoot;
     }
 
+    // Changing localhost-only mode changes the address the socket is bound to, so it requires a restart too
     bool fRestart = s.nWebServerPort != m_nWebServerPort
-                    || s.strWebRoot != NewWebRoot || s.strWebServerCGI != m_WebServerCGI;
+                    || s.strWebRoot != NewWebRoot || s.strWebServerCGI != m_WebServerCGI
+                    || s.fWebServerLocalhostOnly != !!m_fWebServerLocalhostOnly;
 
     s.fEnableWebServer = !!m_fEnableWebServer;
     s.nWebServerPort = m_nWebServerPort;

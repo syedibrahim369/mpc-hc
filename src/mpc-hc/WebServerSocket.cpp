@@ -20,6 +20,7 @@
  */
 
 #include "stdafx.h"
+#include "mplayerc.h"
 #include "WebServer.h"
 #include "WebServerSocket.h"
 
@@ -27,7 +28,9 @@
 CWebServerSocket::CWebServerSocket(CWebServer* pWebServer, int port)
     : m_pWebServer(pWebServer)
 {
-    Create(port);
+    // In localhost-only mode, bind to the loopback interface so the server isn't reachable from the network at all
+    LPCTSTR bindAddress = AfxGetAppSettings().fWebServerLocalhostOnly ? _T("127.0.0.1") : nullptr;
+    Create(port, SOCK_STREAM, FD_READ | FD_WRITE | FD_OOB | FD_ACCEPT | FD_CONNECT | FD_CLOSE, bindAddress);
     Listen();
 }
 
