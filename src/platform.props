@@ -7,6 +7,14 @@
     <!-- VS 2017 and newer (incl. VS 2026, VisualStudioVersion 18.0): stay on the v141 toolset -->
     <PlatformToolset Condition="'$(VisualStudioVersion)' != '14.0'">v141</PlatformToolset>
   </PropertyGroup>
+  <!--
+    When targeting the 8.1 SDK, the v141 toolset hard-codes the Universal CRT to 10.0.10240.0 (shipped with VS 2017).
+    Newer VS installs only carry a recent Windows 10/11 SDK, so fall back to the installed UCRT in that case.
+  -->
+  <PropertyGroup Condition="'$(TargetUniversalCRTVersion)' == '' and !Exists('$(MSBuildProgramFiles32)\Windows Kits\10\Include\10.0.10240.0\ucrt\corecrt.h')">
+    <TargetUniversalCRTVersion Condition="'$(UCRTVersion)' != ''">$(UCRTVersion)</TargetUniversalCRTVersion>
+    <TargetUniversalCRTVersion Condition="'$(TargetUniversalCRTVersion)' == ''">$([Microsoft.Build.Utilities.ToolLocationHelper]::GetLatestSDKTargetPlatformVersion('Windows', '10.0'))</TargetUniversalCRTVersion>
+  </PropertyGroup>
   <PropertyGroup>
     <UseNativeEnvironment>true</UseNativeEnvironment>
   </PropertyGroup>
