@@ -101,6 +101,25 @@ FOR /F "tokens=5*" %%A IN (
    REG QUERY "HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 5_is1" /v "Inno Setup: App Path" 2^>NUL ^| FIND "REG_SZ"') DO SET "InnoSetupPath=%%B\ISCC.exe"
 EXIT /B
 
+:SubDetectPython
+REM Same lookup as src\mpc-hc\mpcresources\common_python.bat; sets PYTHON_PATH if python.exe is found
+SET "PYTHON_PATH="
+IF NOT DEFINED MPCHC_PYTHON IF DEFINED PYTHON (SET "MPCHC_PYTHON=%PYTHON%")
+IF NOT DEFINED MPCHC_PYTHON (
+  FOR /F "delims=" %%G IN (
+    'REG QUERY "HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\2.7\InstallPath" /ve 2^>NUL ^| FIND "REG_SZ" ^|^|
+     REG QUERY "HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Python\PythonCore\2.7\InstallPath" /ve 2^>NUL ^| FIND "REG_SZ"') DO (
+    SET "PYTHONPATH_REG=%%G" & CALL :SubSetPythonPath %%PYTHONPATH_REG:*REG_SZ=%%
+  )
+)
+IF DEFINED MPCHC_PYTHON IF EXIST "%MPCHC_PYTHON%\python.exe" SET "PYTHON_PATH=%MPCHC_PYTHON%\python.exe"
+IF NOT DEFINED PYTHON_PATH FOR %%G IN (python.exe) DO (SET "PYTHON_PATH=%%~$PATH:G")
+EXIT /B 0
+
+:SubSetPythonPath
+SET MPCHC_PYTHON=%*
+EXIT /B
+
 :SubDetectSevenzipPath
 FOR %%G IN (7z.exe) DO (SET "SEVENZIP_PATH=%%~$PATH:G")
 IF EXIST "%SEVENZIP_PATH%" (SET "SEVENZIP=%SEVENZIP_PATH%" & EXIT /B)

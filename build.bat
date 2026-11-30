@@ -256,6 +256,13 @@ IF DEFINED MPCHC_LITE (
   EXIT /B
 )
 
+REM Translations are generated with Python 2.7 scripts; build English-only instead of failing without it
+CALL "%COMMON%" :SubDetectPython
+IF NOT DEFINED PYTHON_PATH (
+  CALL "%COMMON%" :SubMsg "WARNING" "Python 2.7 wasn't found, translations will not be built"
+  EXIT /B 0
+)
+
 CALL :SubMPCRresources %1
 EXIT /B
 
