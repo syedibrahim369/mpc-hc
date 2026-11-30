@@ -28,7 +28,6 @@
 #include "ExceptionHandler.h"
 #include "PathUtils.h"
 #include "Translations.h"
-#include "UpdateChecker.h"
 #include "WinAPIUtils.h"
 #include "moreuuids.h"
 #include "mplayerc.h"
@@ -176,8 +175,6 @@ CAppSettings::CAppSettings()
     , iContrast(0)
     , iHue(0)
     , iSaturation(0)
-    , nUpdaterAutoCheck(-1)
-    , nUpdaterDelay(7)
     , eCaptionMenuMode(MODE_SHOWCAPTIONMENU)
     , fHideNavigation(false)
     , nCS(CS_SEEKBAR | CS_TOOLBAR | CS_STATUSBAR)
@@ -1049,9 +1046,6 @@ void CAppSettings::SaveSettings()
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_REMAINING_TIME, fRemainingTime);
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_HIGH_PRECISION_TIMER, bHighPrecisionTimer);
 
-    pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_UPDATER_AUTO_CHECK, nUpdaterAutoCheck);
-    pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_UPDATER_DELAY, nUpdaterDelay);
-
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_NOTIFY_SKYPE, bNotifySkype);
 
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_JPEG_QUALITY, nJpegQuality);
@@ -1783,12 +1777,6 @@ void CAppSettings::LoadSettings()
 
     fRemainingTime = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_REMAINING_TIME, FALSE);
     bHighPrecisionTimer = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_HIGH_PRECISION_TIMER, FALSE);
-
-    nUpdaterAutoCheck = pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_UPDATER_AUTO_CHECK, AUTOUPDATE_UNKNOWN);
-    nUpdaterDelay = pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_UPDATER_DELAY, 7);
-    if (nUpdaterDelay < 1) {
-        nUpdaterDelay = 1;
-    }
 
     bNotifySkype = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_NOTIFY_SKYPE, FALSE);
 

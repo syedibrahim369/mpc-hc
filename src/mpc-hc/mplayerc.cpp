@@ -35,7 +35,6 @@
 #include "PPageSheet.h"
 #include "PathUtils.h"
 #include "Struct.h"
-#include "UpdateChecker.h"
 #include "WebServer.h"
 #include "WinAPIUtils.h"
 #include "mpc-hc_config.h"
@@ -1800,10 +1799,6 @@ BOOL CMPlayerCApp::InitInstance()
     m_s->UIceClient.SetHWND(m_pMainWnd->m_hWnd);
     if (m_s->fUIce) {
         m_s->UIceClient.Connect(m_s->strUIceAddr);
-    }
-
-    if (UpdateChecker::IsAutoUpdateEnabled()) {
-        UpdateChecker::CheckForUpdate(true);
     }
 
     SendCommandLine(m_pMainWnd->m_hWnd);

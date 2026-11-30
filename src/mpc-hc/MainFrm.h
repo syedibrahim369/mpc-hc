@@ -969,7 +969,6 @@ public:
     afx_msg void OnUpdateRecentFile(CCmdUI* pCmdUI);
 
     afx_msg void OnHelpHomepage();
-    afx_msg void OnHelpCheckForUpdate();
     afx_msg void OnHelpToolbarImages();
     afx_msg void OnHelpDonate();
 
