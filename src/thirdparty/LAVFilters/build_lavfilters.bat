@@ -146,9 +146,15 @@ PUSHD src
 REM Build LAVFilters
 IF /I "%ARCH%" == "x86" (SET "ARCHVS=Win32") ELSE (SET "ARCHVS=x64")
 
-MSBuild.exe LAVFilters.sln /nologo /consoleloggerparameters:Verbosity=minimal /nodeReuse:true /m /t:%BUILDTYPE% /property:Configuration=%RELEASETYPE%;Platform=%ARCHVS%
+SET "LAV_PROPS=Configuration=%RELEASETYPE%;Platform=%ARCHVS%"
+REM LAV Filters' projects only pick a toolset for VS 2015/2017; force v141 on newer VS versions too
+IF /I "%COMPILER%" == "VS2017" SET "LAV_PROPS=%LAV_PROPS%;PlatformToolset=v141"
+REM v141 expects the 10.0.10240.0 Universal CRT for 8.1 SDK targets; use the installed one if it's missing
+IF /I "%COMPILER%" == "VS2017" IF DEFINED UCRTVersion IF NOT EXIST "%UniversalCRTSdkDir%Include\10.0.10240.0\ucrt\corecrt.h" SET "LAV_PROPS=%LAV_PROPS%;TargetUniversalCRTVersion=%UCRTVersion%"
+
+MSBuild.exe LAVFilters.sln /nologo /consoleloggerparameters:Verbosity=minimal /nodeReuse:true /m /t:%BUILDTYPE% /property:%LAV_PROPS%
 IF %ERRORLEVEL% NEQ 0 (
-  CALL "%COMMON%" :SubMsg "ERROR" "'MSBuild.exe LAVFilters.sln /nologo /consoleloggerparameters:Verbosity=minimal /nodeReuse:true /m /t:%BUILDTYPE% /property:Configuration=%RELEASETYPE%;Platform=%ARCHVS%' failed!"
+  CALL "%COMMON%" :SubMsg "ERROR" "'MSBuild.exe LAVFilters.sln /nologo /consoleloggerparameters:Verbosity=minimal /nodeReuse:true /m /t:%BUILDTYPE% /property:%LAV_PROPS%' failed!"
   EXIT /B
 )
 
